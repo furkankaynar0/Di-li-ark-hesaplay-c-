@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 out=$(realpath -m "$1"); t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-bt=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -v -- - | sort -V | tail -1)
+bt=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -E '/[0-9.]+$' | sort -V | tail -1)
 jar=$(ls -d "$ANDROID_HOME"/platforms/android-[0-9]* | grep -E 'android-[0-9]+$' | sort -V | tail -1)/android.jar
 echo "build-tools: $bt, platform: $jar"
 "$bt/aapt2" compile --dir res -o "$t/res.zip"
