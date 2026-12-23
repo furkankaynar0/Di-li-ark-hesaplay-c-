@@ -1,0 +1,19 @@
+{
+  "name": "disli-cark-hesaplayici",
+  "productName": "Disli Cark Hesaplayici",
+  "version": "1.0.0",
+  "description": "Dişli çark hesaplayıcı: 11 dişli türü, STEP ve DXF çıktısı",
+  "author": "Dişli Çark Hesaplayıcı",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "electron .", "paket": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "com.dislicark.app",
+    "files": ["main.js", "preload.js", "web/**/*"],
+    "electronLanguages": ["tr", "en-US"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }], "icon": "icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "Dişli Çark Hesaplayıcı", "artifactName": "DisliCark-Kurulum-${version}.exe" },
+    "portable": { "artifactName": "DisliCark-Tasinabilir-${version}.exe" }
+  }
+}

@@ -1,0 +1,74 @@
+name: Derle
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: node test/deneme.js
+      - name: Paketle
+        working-directory: windows
+        shell: bash
+        run: |
+          cp -r ../web web
+          npm ci
+          npm run paket
+      - name: Kur ve dene
+        shell: pwsh
+        run: |
+          $d = "$env:RUNNER_TEMP\deneme"; New-Item -ItemType Directory $d | Out-Null
+          Start-Process (Get-Item windows\dist\DisliCark-Kurulum-*.exe).FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Disli Cark Hesaplayici.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'Kurulan program bulunamadi' }
+          foreach ($x in @(@($exe.FullName, "$d\kurulu"), @((Get-Item windows\dist\DisliCark-Tasinabilir-*.exe).FullName, "$d\tasinabilir"))) {
+            New-Item -ItemType Directory $x[1] | Out-Null
+            $p = Start-Process $x[0] -ArgumentList "--deneme=$($x[1])" -PassThru
+            if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Zaman asimi: $($x[0])" }
+            Get-Content "$($x[1])\sonuc.json" -Encoding utf8
+            if (-not (Get-Content "$($x[1])\sonuc.json" -Raw -Encoding utf8 | ConvertFrom-Json).tamam) { throw 'Deneme basarisiz' }
+          }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: windows-deneme, path: '${{ runner.temp }}/deneme/*/*.*' }
+      - uses: actions/upload-artifact@v6
+        with: { name: windows, path: windows/dist/DisliCark-*.exe, compression-level: 0 }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Derle
+        env:
+          ANAHTAR_B64: ${{ secrets.ANAHTAR_B64 }}
+          SIFRE: ${{ secrets.ANAHTAR_SIFRE }}
+        run: |
+          DENEME=1 android/derle.sh cikti/deneme.apk
+          if [ -n "$ANAHTAR_B64" ]; then echo "$ANAHTAR_B64" | base64 -d > "$RUNNER_TEMP/a.jks"; export ANAHTAR="$RUNNER_TEMP/a.jks" ANAHTAR_SIFRE="$SIFRE"; fi
+          android/derle.sh cikti/DisliCark-1.0.0.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emülatörde dene
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: android/dene.sh cikti/deneme.apk cikti/deneme
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: android-deneme, path: cikti/deneme }
+      - uses: actions/upload-artifact@v6
+        with: { name: android, path: 'cikti/DisliCark-*.apk', compression-level: 0 }
