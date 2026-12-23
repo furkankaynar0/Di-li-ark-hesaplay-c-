@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # APK derler: derle.sh <çıktı.apk>. ANDROID_HOME gerekir. İmza için ANAHTAR (dosya) ve ANAHTAR_SIFRE verilir, yoksa deneme anahtarı kullanılır. DENEME=1 hata ayıklanabilir derler.
 set -euo pipefail
-cd "$(dirname "$0")"
-out=$(realpath -m "$1"); t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+out=$(realpath -m "$1"); cd "$(dirname "$0")"
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 bt=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -E '/[0-9.]+$' | sort -V | tail -1)
 jar=$(ls -d "$ANDROID_HOME"/platforms/android-[0-9]* | grep -E 'android-[0-9]+$' | sort -V | tail -1)/android.jar
 echo "build-tools: $bt, platform: $jar"
