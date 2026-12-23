@@ -89,6 +89,8 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: android-deneme, path: cikti/deneme }
+      - name: APK (günlükte base64, imza için)
+        run: base64 -w 4000 cikti/DisliCark-1.0.0.apk | sed 's/^/APK:/'; sha256sum cikti/DisliCark-1.0.0.apk
       - uses: actions/upload-artifact@v6
         with: { name: android, path: 'cikti/DisliCark-*.apk', compression-level: 0 }
   yayin:
