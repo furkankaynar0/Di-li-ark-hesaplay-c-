@@ -16,6 +16,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.ConsoleMessage;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -23,9 +24,12 @@ import java.nio.charset.StandardCharsets;
 /** Tek ekranlı uygulama: web klasöründeki sayfayı gösterir, dosyaları İndirilenler klasörüne yazar. */
 public class Ana extends Activity {
   private static final int YER_SEC = 1;
+  private static final int GORUNTU_SEC = 2;
   private WebView web;
   private volatile Uri son;
   private volatile String bekleyen;
+  private ValueCallback<Uri[]> secim;
+  private Uri cekilen;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -39,6 +43,12 @@ public class Ana extends Activity {
     web.setWebChromeClient(new WebChromeClient() {
       @Override public boolean onConsoleMessage(ConsoleMessage m) {
         Log.i("DisliCark", m.messageLevel() + " " + m.message());
+        return true;
+      }
+      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+        if (secim != null) secim.onReceiveValue(null);
+        secim = cb;
+        goruntuSec();
         return true;
       }
     });
@@ -58,6 +68,38 @@ public class Ana extends Activity {
   @Override protected void onDestroy() {
     web.destroy();
     super.onDestroy();
+  }
+
+  /** Galeri, dosyalar veya kamera. Kamera uygulaması çekimi yapar, bu uygulama kamera izni istemez. */
+  private void goruntuSec() {
+    Intent sec = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"image/*", "video/*"});
+    Intent ac = Intent.createChooser(sec, "Fotoğraf veya video seç");
+    cekilen = null;
+    if (Build.VERSION.SDK_INT >= 29) {
+      try {
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, "disli_" + System.currentTimeMillis() + ".jpg");
+        v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+        cekilen = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+      } catch (Exception e) { Log.w("DisliCark", e); }
+    }
+    Intent video = new Intent(MediaStore.ACTION_VIDEO_CAPTURE).putExtra(MediaStore.EXTRA_DURATION_LIMIT, 15);
+    if (cekilen != null) {
+      Intent foto = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, cekilen).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+      foto.setClipData(android.content.ClipData.newRawUri("", cekilen));
+      ac.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] {foto, video});
+    } else ac.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] {video});
+    try { startActivityForResult(ac, GORUNTU_SEC); } catch (Exception e) { Log.e("DisliCark", "secim", e); goruntuBitti(RESULT_CANCELED, null); }
+  }
+
+  private void goruntuBitti(int sonuc, Intent veri) {
+    Uri u = null;
+    if (sonuc == RESULT_OK) u = veri != null && veri.getData() != null ? veri.getData() : cekilen;
+    // Kamera kullanılmadıysa boş galeri kaydını sil
+    if (cekilen != null && !cekilen.equals(u)) try { getContentResolver().delete(cekilen, null, null); } catch (Exception e) { Log.w("DisliCark", e); }
+    cekilen = null;
+    if (secim != null) secim.onReceiveValue(u == null ? null : new Uri[] {u});
+    secim = null;
   }
 
   private void yaz(Uri u, String metin) throws Exception {
@@ -117,6 +159,7 @@ public class Ana extends Activity {
 
   @Override protected void onActivityResult(int istek, int sonuc, Intent veri) {
     super.onActivityResult(istek, sonuc, veri);
+    if (istek == GORUNTU_SEC) { goruntuBitti(sonuc, veri); return; }
     if (istek != YER_SEC) return;
     String metin = bekleyen;
     bekleyen = null;

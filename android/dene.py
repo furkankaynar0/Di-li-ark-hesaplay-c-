@@ -10,8 +10,14 @@ def js(e):
         if m.get('id')==n:
             if 'exceptionDetails' in m['result']:raise SystemExit('JS hatası: '+json.dumps(m['result']['exceptionDetails'],ensure_ascii=False)[:800])
             return m['result']['result'].get('value')
-r={'webview':js('navigator.userAgent'),'turler':js('deneme()')}
+r={'webview':js('navigator.userAgent'),'turler':js('deneme()'),'foto':js('denemeFoto()')}
 for k in('step','dxf'):js(f"document.getElementById('{k}').click()");time.sleep(4);r[k]=js("document.getElementById('note').textContent");assert 'İndirilenler' in r[k],r
 js("document.querySelector('[data-k=konik]').click();document.querySelector('[data-p=\"2\"]').click();document.getElementById('v3').click()");time.sleep(6)
 r['ucboyut']=js("!!document.querySelector('#three canvas')&&!document.getElementById('three').hidden");open(o+'/2.png','wb').write(subprocess.check_output(['adb','exec-out','screencap','-p']))
-print(json.dumps(r,ensure_ascii=False,indent=1));assert len(r['turler'])==11 and r['ucboyut']
+js("document.getElementById('foto').scrollIntoView()");time.sleep(2);open(o+'/3.png','wb').write(subprocess.check_output(['adb','exec-out','screencap','-p']))
+# Dosya seçicinin açıldığını denetle (gerçek dokunuş gerekir), sonra kapat
+b=js("(()=>{const e=document.getElementById('fsec');e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return[q.x+q.width/2,q.y+q.height/2]})()");time.sleep(1)
+for k in('touchStart','touchEnd'):
+    n+=1;ws.send(json.dumps({'id':n,'method':'Input.dispatchTouchEvent','params':{'type':k,'touchPoints':[{'x':b[0],'y':b[1]}] if k=='touchStart' else []}}))
+time.sleep(5);r['secici']=[l.strip() for l in sh('adb','shell','dumpsys','activity','activities').splitlines() if 'ResumedActivity' in l][:2];open(o+'/4.png','wb').write(subprocess.check_output(['adb','exec-out','screencap','-p']))
+print(json.dumps(r,ensure_ascii=False,indent=1));assert len(r['turler'])==11 and r['ucboyut'] and not any('dislicark' in l for l in r['secici'])

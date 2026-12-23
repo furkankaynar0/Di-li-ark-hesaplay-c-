@@ -7,7 +7,7 @@ bt=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | grep -E '/[0-9.]+$' | sort -V | 
 jar=$(ls -d "$ANDROID_HOME"/platforms/android-[0-9]* | grep -E 'android-[0-9]+$' | sort -V | tail -1)/android.jar
 echo "build-tools: $bt, platform: $jar"
 "$bt/aapt2" compile --dir res -o "$t/res.zip"
-"$bt/aapt2" link -I "$jar" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 34 --version-code "${SURUM_KODU:-1}" --version-name "${SURUM:-1.0.0}" -A ../web ${DENEME:+--debug-mode} -o "$t/a.apk" "$t/res.zip"
+"$bt/aapt2" link -I "$jar" --manifest AndroidManifest.xml --min-sdk-version 26 --target-sdk-version 34 --version-code "${SURUM_KODU:-2}" --version-name "${SURUM:-1.1.0}" -A ../web ${DENEME:+--debug-mode} -o "$t/a.apk" "$t/res.zip"
 mkdir "$t/cls" "$t/dex"
 javac -encoding UTF-8 -source 11 -target 11 -Xlint:-options -classpath "$jar" -d "$t/cls" $(find src -name '*.java')
 "$bt/d8" --release --min-api 26 --lib "$jar" --output "$t/dex" $(find "$t/cls" -name '*.class')

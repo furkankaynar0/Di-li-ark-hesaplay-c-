@@ -31,6 +31,8 @@ for(const b of['f','fa'])$(b).addEventListener('input',e=>{const i=e.target.id.s
 for(const i of['fd','fz','fb'])$(i).oninput=e=>{S[i]=e.target.value;save();find()};
 $('use').onclick=()=>{const v=S.v[S.k]??={};v.u='m';v.m=String(fnd).replace('.',',');save();fields();render();$('note').textContent=`Modül ${v.m} seçildi.`};
 $('pick').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.k=b.dataset.k;S.p=0;last=null;save();fields();render();document.querySelector('.stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+// foto.js sonucu: türü seçer, bulunan ölçüleri yazar, kalan alanlar varsayılan olur
+window.aktar=(k,v)=>{S.k=k;S.p=0;S.v[k]={...v};last=null;setv(2);save();fields();render();document.querySelector('.stage').scrollIntoView();$('note').textContent=bad?'Aktarıldı, ama bir ölçü uymuyor: '+$('warn').textContent:'Fotoğraftaki dişli 1 olarak aktarıldı. Dişli 2 ve genişlik örnek değerdir.'};
 $('part').onclick=e=>{const p=e.target.dataset.p;if(p===undefined)return;S.p=+p;save();render()};
 // ---- 3B ----
 let T=null,loading=null,timer=0;

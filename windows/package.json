@@ -1,7 +1,7 @@
 {
   "name": "disli-cark-hesaplayici",
   "productName": "Disli Cark Hesaplayici",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dişli çark hesaplayıcı: 11 dişli türü, STEP ve DXF çıktısı",
   "author": "Dişli Çark Hesaplayıcı",
   "private": true,

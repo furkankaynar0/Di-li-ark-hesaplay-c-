@@ -20,7 +20,7 @@ app.whenReady().then(async()=>{
   if(!test)return;
   const o={};try{
     const js=s=>w.webContents.executeJavaScript(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
-    o.turler=await js('deneme()');
+    o.turler=await js('deneme()');o.foto=await js('denemeFoto()');
     for(const k of['step','dxf']){await js(`document.getElementById('${k}').click()`);await wait(1500);o[k]=await js(`document.getElementById('note').textContent`)}
     await js(`document.querySelector('[data-k=konik]').click();document.querySelector('[data-p="2"]').click();document.getElementById('v3').click()`);await wait(4000);
     o.ucboyut=await js(`!!document.querySelector('#three canvas')&&!document.getElementById('three').hidden`);

@@ -2,7 +2,8 @@ name: Derle
 on:
   push:
     branches: [main]
-    tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,6 +49,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with: { name: windows, path: windows/dist/DisliCark-*.exe, compression-level: 0 }
   android:
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -59,7 +61,7 @@ jobs:
         run: |
           DENEME=1 android/derle.sh cikti/deneme.apk
           if [ -n "$ANAHTAR_B64" ]; then echo "$ANAHTAR_B64" | base64 -d > "$RUNNER_TEMP/a.jks"; export ANAHTAR="$RUNNER_TEMP/a.jks" ANAHTAR_SIFRE="$SIFRE"; fi
-          android/derle.sh cikti/DisliCark-1.0.0.apk
+          android/derle.sh cikti/DisliCark-1.1.0.apk
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -80,7 +82,7 @@ jobs:
           /tmp/v/bin/python - <<'PY'
           import base64,io,os
           from PIL import Image
-          for n in ('1','2','son'):
+          for n in ('1','2','3','4','son'):
               f=f'cikti/deneme/{n}.png'
               if os.path.exists(f):
                   i=Image.open(f).convert('RGB');i.thumbnail((500,900));b=io.BytesIO();i.save(b,'JPEG',quality=60)
@@ -90,19 +92,20 @@ jobs:
         if: always()
         with: { name: android-deneme, path: cikti/deneme }
       - name: APK (günlükte base64, imza için)
-        run: base64 -w 4000 cikti/DisliCark-1.0.0.apk | sed 's/^/APK:/'; sha256sum cikti/DisliCark-1.0.0.apk
+        run: base64 -w 4000 cikti/DisliCark-1.1.0.apk | sed 's/^/APK:/'; sha256sum cikti/DisliCark-1.1.0.apk
       - uses: actions/upload-artifact@v6
         with: { name: android, path: 'cikti/DisliCark-*.apk', compression-level: 0 }
+  # Sürüm sayfasında "Publish release" denince exe dosyalarını o sürüme ekler
   yayin:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, android]
+    if: github.event_name == 'release'
+    needs: windows
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v7
-        with: { pattern: '{windows,android}', path: p, merge-multiple: true }
-      - name: Sürümü oluştur
-        env:
+        with: { name: windows, path: p }
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" p/* --repo "$GITHUB_REPOSITORY" --draft --title "Dişli çark hesaplayıcı $GITHUB_REF_NAME"
+          ETIKET: ${{ github.event.release.tag_name }}
+        run: gh release upload "$ETIKET" p/*.exe --repo "$GITHUB_REPOSITORY" --clobber
