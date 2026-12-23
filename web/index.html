@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dişli çark hesaplayıcı</title>
-<meta name="claude:search" content="On bir dişli türünü hesaplayan ve modelleyen program: düz, helis, çavuş, iç dişli, kremayer, düz ve spiral konik, sonsuz vida, zincir dişlisi, triger kasnağı ve planet seti. Ölçüler girilir, mavi zeminde çizim ve 3B parça görülür, STEP ve DXF dosyası kaydedilir. Gear calculator and generator, gear module finder.">
+<meta name="claude:search" content="On bir dişli türünü hesaplayan ve modelleyen program: düz, helis, çavuş, iç dişli, kremayer, düz ve spiral konik, sonsuz vida, zincir dişlisi, triger kasnağı ve planet seti. Ölçüler girilir, mavi zeminde çizim ve 3B parça görülür, ISO 6336 ve AGMA mukavemeti, ISO 1328 toleransı hesaplanır; STEP, DXF ve PDF raporu kaydedilir. Gear calculator and generator, gear module finder.">
 <style>
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(font/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(font/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -11,60 +11,54 @@
 @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(font/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(font/barlow-semi-condensed-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(font/barlow-semi-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-
-:root{color-scheme:light;--bg:#fff;--ink:#14203a;--dim:#53607c;--line:#cfd7e8;--blue:#1f51b5;--red:#c93316;--hi:#e8eefc}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101623;--ink:#e9eefb;--dim:#a5b1cc;--line:#33405e;--blue:#1b428f;--red:#ff8a6d;--hi:#1b2742}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101623;--ink:#e9eefb;--dim:#a5b1cc;--line:#33405e;--blue:#1b428f;--red:#ff8a6d;--hi:#1b2742}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,4vw,44px)}h2{font-size:26px;margin-bottom:14px}p{margin:0}
-.stage,.pick,main{padding-left:max(16px,calc(50vw - 620px));padding-right:max(16px,calc(50vw - 620px))}
-.stage{background:var(--blue);color:#fff;padding-top:22px;padding-bottom:20px}
-#draw{display:block;width:100%;height:clamp(300px,46vh,480px);margin-top:12px}
-#three{height:clamp(300px,46vh,480px);margin-top:12px;touch-action:none;cursor:grab}#three canvas{display:block}[hidden]{display:none!important}
-.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.bar .seg{flex:1 1 260px}
-button{font:inherit;color:inherit;font-weight:500;min-height:44px;padding:8px 14px;border:1px solid currentColor;border-radius:6px;background:none;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
-.seg{display:flex}.seg button{border-radius:0;flex:1 0 auto;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
-.stage button[aria-pressed=true],.go{background:#fff;color:#173f91;border-color:#fff}.go{font-weight:600;flex:1 0 auto}
-#note{min-height:24px;margin-top:8px}
-details{margin-top:18px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:500;padding:12px 0}
-.stage h2{margin:10px 0 4px}#std{opacity:.9}
-.pick{background:var(--hi);padding-top:18px;padding-bottom:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
-.pick button{font:500 15px/1.2 inherit;font-family:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 4px;min-height:98px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
-.pick svg{width:100%;height:54px;display:block;pointer-events:none}
-.pick button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
-:focus-visible{outline:3px solid #ff9a80;outline-offset:2px}
-main{padding-top:32px;padding-bottom:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px}
-#f,#fa,.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;align-items:end}
-label{display:block;font-weight:500}label small{font-weight:400;color:var(--dim);font-size:14px}
-input,select{font:inherit;color:inherit;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-select option{color:#14203a;background:#fff}
-.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.big b{display:block;font:600 clamp(24px,4vw,36px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif}.big span{color:var(--dim);font-size:15px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600}
-#warn{margin:14px 0 0;padding:0;list-style:none}#warn li{padding:8px 0;border-bottom:1px solid var(--line)}#warn .e{color:var(--red);font-weight:600}
-#find{background:var(--hi);border-radius:8px;padding:18px;margin-top:26px}#find p{margin:12px 0}
-a{color:inherit;font-weight:600}#foto{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:28px}.fb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px}#fsec,#fak{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}#fvid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#fyer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 40px;margin-top:18px}#fcv{display:block;width:auto;max-width:100%;max-height:70vh;margin:0 auto 12px;border-radius:6px;touch-action:pan-y}input[type=range]{padding:0;border:0;background:none;accent-color:var(--blue)}#fbas{font:600 26px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;margin-bottom:14px}#fson{list-style:none;margin:14px 0;padding:0}#fson li{padding:8px 0;border-bottom:1px solid var(--line)}
-.foot{grid-column:1/-1;color:var(--dim);max-width:80ch}
-.l{fill:none;stroke:#c93316;stroke-dasharray:9 3 2 3}.a,.b,.n,.c,.h{vector-effect:non-scaling-stroke}.l{vector-effect:non-scaling-stroke}
-.a{fill:#fff;stroke:#12367f}.b{fill:#9db8ee;stroke:#12367f}.h{fill:var(--blue);stroke:#12367f}.n{fill:none;stroke:#12367f}.c{fill:none;stroke:#10244f}
-.pick .a{fill:var(--bg);stroke:currentColor}.pick .b{fill:var(--line);stroke:currentColor}.pick .h{fill:var(--hi);stroke:currentColor}.pick .n,.pick .c{stroke:currentColor}.pick .l{display:none}
-.pick [aria-pressed=true] .a{fill:#fff;stroke:#12367f}.pick [aria-pressed=true] .b{fill:#9db8ee;stroke:#12367f}.pick [aria-pressed=true] .h{fill:var(--blue)}.pick [aria-pressed=true] .n{stroke:#12367f}
-@media(max-width:520px){.bar .seg{flex-basis:100%;overflow-x:auto}.bar .go{flex:1}.bar .seg button{padding-left:10px;padding-right:10px}}
-@media(max-width:760px){#fyer,main{grid-template-columns:minmax(0,1fr);gap:32px}}@media(max-width:420px){table{font-size:14px}th,td{padding-left:6px}.pick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root{color-scheme:light;--bg:#fff;--app:#eef1f5;--ink:#17202e;--dim:#5a6678;--line:#d3d9e2;--blue:#1c4fb0;--btn:#1c4fb0;--red:#b8330f;--ok:#17693f;--hi:#e6edfb;--grid:#e3e8ef;--part1:#dfe5ee;--part2:#b9cbee;--edge:#23314a;--head:#17202e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171d27;--app:#0f141b;--ink:#e7ecf4;--dim:#9fabbd;--line:#323c4b;--blue:#8fb2ff;--btn:#2a5cc0;--red:#ff9477;--ok:#74d3a0;--hi:#22304c;--grid:#222a36;--part1:#46536a;--part2:#33548f;--edge:#dbe4f3;--head:#0b0f15}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171d27;--app:#0f141b;--ink:#e7ecf4;--dim:#9fabbd;--line:#323c4b;--blue:#8fb2ff;--btn:#2a5cc0;--red:#ff9477;--ok:#74d3a0;--hi:#22304c;--grid:#222a36;--part1:#46536a;--part2:#33548f;--edge:#dbe4f3;--head:#0b0f15}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--app);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:600;line-height:1.15;margin:0}h1{font-size:22px}h2{font-size:22px}h3{font-size:18px;margin:22px 0 10px}p{margin:0}
+:focus-visible{outline:3px solid #e2852b;outline-offset:2px}
+button{font:inherit;color:inherit;font-weight:500;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.top{background:var(--head);color:#fff;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:10px 16px}.top div{display:flex;gap:8px}.top button{background:none;border-color:#ffffff59;color:#fff}.top .go{background:#fff;border-color:#fff;color:#17202e}
+.app{display:grid;grid-template-columns:208px minmax(0,1fr) minmax(360px,430px);grid-template-areas:"p s f" "p r f";grid-template-rows:auto 1fr;gap:12px;padding:12px;max-width:1720px;margin:0 auto;align-items:start}
+.pick{grid-area:p;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:2px}
+.pick button{border:0;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 8px;background:none;line-height:1.2}.pick button:hover{background:var(--app)}.pick button[aria-pressed=true]{background:var(--hi);color:var(--blue);font-weight:600}.pick svg{width:46px;height:36px;flex:none;pointer-events:none}
+.stage,.panel,.res{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px}.stage{grid-area:s}.panel{grid-area:f;padding-top:0}.res{grid-area:r}
+.head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}#std{color:var(--dim);font-size:15px}
+#draw,#three{display:block;width:100%;height:clamp(280px,46vh,520px);margin:12px 0;border:1px solid var(--line);border-radius:6px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px}
+#three{touch-action:none;cursor:grab}#three canvas{display:block}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}.seg button[aria-pressed=true]{background:var(--hi);color:var(--blue);font-weight:600}
+#note{min-height:23px;color:var(--dim);margin-top:8px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 -16px 16px;padding:0 8px;overflow-x:auto;position:sticky;top:0;background:var(--bg);border-radius:8px 8px 0 0;z-index:1}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--dim);padding:10px;flex:1 0 auto}.tabs button[aria-selected=true]{color:var(--blue);border-color:var(--blue);font-weight:600}
+#f,#fa,.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;align-items:end}label{display:block;font-weight:500;line-height:1.3}label small{font-weight:400;color:var(--dim);font-size:14px}.w{grid-column:1/-1}
+input,select{font:inherit;color:inherit;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}select option{color:#17202e;background:#fff}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--btn)}
+details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:500;padding:12px 0}
+#find{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}#find h2{font-size:18px;margin-bottom:10px}#find p{margin:12px 0}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}.big b{display:block;font:600 clamp(22px,2.4vw,30px)/1.1 "Barlow Semi Condensed",Barlow,sans-serif}.big span{color:var(--dim);font-size:15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 0 7px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600}
+.li{margin:12px 0 0;padding:0;list-style:none}.li li{padding:7px 0;border-bottom:1px solid var(--line)}.e{color:var(--red);font-weight:600}.k{color:var(--ok);font-weight:600}.say{color:var(--dim);margin-top:14px;font-size:15px}
+.fb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0}#fvid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}#fcv{display:block;width:auto;max-width:100%;max-height:60vh;margin:0 auto 12px;border-radius:6px;touch-action:pan-y}#fbas{font:600 22px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;margin:14px 0}#fson{list-style:none;margin:14px 0;padding:0}#fson li{padding:7px 0;border-bottom:1px solid var(--line)}
+.foot{color:var(--dim);max-width:100ch;margin:0 auto;padding:4px 16px 32px;font-size:15px}
+.a,.b,.n,.c,.h,.l{vector-effect:non-scaling-stroke}.a{fill:var(--part1);stroke:var(--edge)}.b{fill:var(--part2);stroke:var(--edge)}.h{fill:var(--bg);stroke:var(--edge)}.n,.c{fill:none;stroke:var(--edge)}.l{fill:none;stroke:var(--red);stroke-dasharray:9 3 2 3}.pick .l{display:none}
+@media(max-width:1180px){.app{grid-template-columns:minmax(0,1fr) minmax(330px,400px);grid-template-areas:"p p" "s f" "r f";grid-template-rows:auto auto 1fr}.pick{flex-direction:row;overflow-x:auto}.pick button{flex:0 0 auto;flex-direction:column;gap:4px;text-align:center;padding:6px 10px}}
+@media(max-width:800px){.app{display:flex;flex-direction:column;align-items:stretch;padding:8px;gap:8px}.top{padding:10px 12px}.top div{flex:1 1 100%}.top button{flex:1}#draw,#three{height:clamp(240px,38vh,360px)}#part{overflow-x:auto}#part button{flex:1 0 auto;padding:8px 10px}.stage,.res{padding:12px}.panel{padding:0 12px 12px}.tabs{margin:0 -12px 14px;padding:0}.tabs button{padding:10px 8px}}
+@media(max-width:420px){table{font-size:15px}th,td{padding-left:6px}}
 </style></head><body>
-<section class="stage"><div class="head"><h1>Dişli çark hesaplayıcı</h1><div class="seg"><button id="v2" aria-pressed="true">Çizim</button><button id="v3" aria-pressed="false">3B parça</button></div></div>
-<svg id="draw" role="img" aria-label="Seçili dişlinin çizimi"></svg><div id="three" hidden></div>
-<h2 id="name"></h2><p id="std"></p>
-<div class="bar"><div class="seg" id="part" aria-label="İndirilecek parça"></div><button class="go" id="step">STEP kaydet</button><button class="go" id="dxf">DXF kaydet</button></div><p id="note" role="status"></p></section>
-<nav class="pick" id="pick" aria-label="Dişli türü"></nav>
-<main><section id="foto"><h2>Fotoğraftan veya videodan bul</h2><p>Dişliyi düz, zıt renkte bir zemine koy ve tam üstten çek. Görüntü cihazından çıkmaz.</p><div class="fb"><button id="fsec">Fotoğraf veya video seç</button><span id="fdur" role="status"></span></div><input type="file" id="fdos" accept="image/*,video/*" hidden><video id="fvid" muted playsinline preload="auto"></video>
+<header class="top"><h1>Dişli çark hesaplayıcı</h1><div><button id="step">STEP</button><button id="dxf">DXF</button><button class="go" id="pdf">PDF raporu</button></div></header>
+<div class="app"><nav class="pick" id="pick" aria-label="Dişli türü"></nav>
+<section class="stage"><div class="head"><div><h2 id="name"></h2><p id="std"></p></div><div class="seg"><button id="v2" aria-pressed="true">Çizim</button><button id="v3" aria-pressed="false">3B parça</button></div></div>
+<svg id="draw" role="img" aria-label="Seçili dişlinin çizimi"></svg><div id="three" hidden></div><div class="seg" id="part" aria-label="Kaydedilecek parça"></div><p id="note" role="status"></p></section>
+<section class="panel"><div class="tabs" role="tablist"><button role="tab" id="t-olcu" aria-controls="p-olcu">Ölçüler</button><button role="tab" id="t-muk" aria-controls="p-muk">Mukavemet</button><button role="tab" id="t-tol" aria-controls="p-tol">Tolerans</button><button role="tab" id="t-foto" aria-controls="p-foto">Fotoğraf</button></div>
+<div role="tabpanel" id="p-olcu" aria-labelledby="t-olcu"><div id="f"></div><details id="adv"><summary>Diğer ölçüler</summary><div id="fa"></div></details>
+<div id="find"><h2>Elimdeki dişlinin modülü</h2><div class="g2"><label><span>Dış çap <small>mm</small></span><input id="fd" inputmode="decimal"></label><label><span>Diş sayısı</span><input id="fz" inputmode="numeric"></label><label><span>Helis açısı <small>°, düzse 0</small></span><input id="fb" inputmode="decimal"></label></div><p id="found"></p><button id="use">Bu modülü kullan</button></div></div>
+<div role="tabpanel" id="p-muk" aria-labelledby="t-muk" hidden><div class="g2" id="mf"></div><div id="ms"></div></div>
+<div role="tabpanel" id="p-tol" aria-labelledby="t-tol" hidden><div class="g2" id="tf"></div><div id="ts"></div></div>
+<div role="tabpanel" id="p-foto" aria-labelledby="t-foto" hidden><h2>Fotoğraftan veya videodan bul</h2><p>Dişliyi düz, zıt renkte bir zemine koy ve tam üstten çek. Görüntü cihazından çıkmaz.</p><div class="fb"><button id="fsec" class="go">Fotoğraf veya video seç</button><span id="fdur" role="status"></span></div><input type="file" id="fdos" accept="image/*,video/*" hidden><video id="fvid" muted playsinline preload="auto"></video>
 <div id="fyer" hidden><div><canvas id="fcv" aria-label="Seçilen görüntü ve bulunan diş çizgisi"></canvas><label id="fvk" hidden><span>Video karesi</span><input type="range" id="fvs" min="0" max="1" step="any"></label><label><span>Ayrım <small>kırmızı çizgi dişleri izlemiyorsa kaydır</small></span><input type="range" id="fes" min="-100" max="100" value="0"></label></div>
-<div><p id="fbas" aria-live="polite"></p><div class="g2"><label><span>Tür</span><select id="ftur"><option value="duz">Düz dişli</option><option value="helis">Helis dişli</option><option value="zincir">Zincir dişlisi</option><option value="triger">Triger kasnağı</option></select></label><label><span>Diş sayısı</span><input id="fz2" inputmode="numeric" autocomplete="off"></label><label><span>Bildiğin ölçü</span><select id="fref"><option value="da">Dış çap</option><option value="delik">Mil deliği</option><option value="cizgi">Fotoğrafta çizgi</option></select></label><label><span><span id="folu">Dış çap</span> <small>mm</small></span><input id="fol" inputmode="decimal" autocomplete="off"></label><label id="fbl" hidden><span>Helis açısı <small>°</small></span><input id="fbe" inputmode="decimal" value="20" autocomplete="off"></label></div><ul id="fson"></ul><button id="fak" disabled>Hesaplayıcıya aktar</button></div></div></section>
-<section><h2>Ölçüler</h2><div id="f"></div><details id="adv"><summary>Diğer ölçüler</summary><div id="fa"></div></details>
-<div id="find"><h2>Elimdeki dişlinin modülü</h2><div class="g2"><label><span>Dış çap <small>mm</small></span><input id="fd" inputmode="decimal"></label><label><span>Diş sayısı</span><input id="fz" inputmode="numeric"></label><label><span>Helis açısı <small>°, düzse 0</small></span><input id="fb" inputmode="decimal"></label></div><p id="found"></p><button id="use">Bu modülü kullan</button></div></section>
-<section><h2>Sonuçlar</h2><div class="big" id="big"></div><table><thead id="th"></thead><tbody id="tb"></tbody></table><ul id="warn"></ul></section>
-<p class="foot">Birim milimetredir. Konik dişlilerde diş profili Tredgold yaklaşımıyla, spiral konikte diş yüzeyi yaklaşık hesaplanır. Zincir dişlisinde yan pah yoktur. Mukavemet hesabı ve tolerans içermez; üretimden önce ölçüleri kontrol et. Açılıştaki değerler örnektir.</p></main>
-<script src="engine.js"></script><script src="types.js"></script><script src="app.js"></script><script src="foto.js"></script>
+<div><p id="fbas" aria-live="polite"></p><div class="g2"><label><span>Tür</span><select id="ftur"><option value="duz">Düz dişli</option><option value="helis">Helis dişli</option><option value="zincir">Zincir dişlisi</option><option value="triger">Triger kasnağı</option></select></label><label><span>Diş sayısı</span><input id="fz2" inputmode="numeric" autocomplete="off"></label><label><span>Bildiğin ölçü</span><select id="fref"><option value="da">Dış çap</option><option value="delik">Mil deliği</option><option value="cizgi">Fotoğrafta çizgi</option></select></label><label><span><span id="folu">Dış çap</span> <small>mm</small></span><input id="fol" inputmode="decimal" autocomplete="off"></label><label id="fbl" hidden><span>Helis açısı <small>°</small></span><input id="fbe" inputmode="decimal" value="20" autocomplete="off"></label></div><ul id="fson"></ul><button id="fak" class="go" disabled>Hesaplayıcıya aktar</button></div></div></div></section>
+<section class="res"><h2 style="margin-bottom:14px">Geometri sonuçları</h2><div class="big" id="big"></div><table><thead id="th"></thead><tbody id="tb"></tbody></table><ul class="li" id="warn"></ul></section></div>
+<p class="foot">Birim milimetredir. Konik dişlilerde diş profili Tredgold yaklaşımıyla, spiral konikte diş yüzeyi yaklaşık hesaplanır. Zincir dişlisinde yan pah yoktur. Üretimden önce ölçüleri ve hesabı kontrol et. Açılıştaki değerler örnektir.</p>
+<script src="engine.js"></script><script src="types.js"></script><script src="mukavemet.js"></script><script src="app.js"></script><script src="foto.js"></script>
 </body></html>

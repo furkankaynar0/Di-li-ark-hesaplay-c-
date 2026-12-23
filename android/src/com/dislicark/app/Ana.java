@@ -27,7 +27,8 @@ public class Ana extends Activity {
   private static final int GORUNTU_SEC = 2;
   private WebView web;
   private volatile Uri son;
-  private volatile String bekleyen;
+  private volatile byte[] bekleyen;
+  private volatile String tur = "application/octet-stream";
   private ValueCallback<Uri[]> secim;
   private Uri cekilen;
 
@@ -102,9 +103,9 @@ public class Ana extends Activity {
     secim = null;
   }
 
-  private void yaz(Uri u, String metin) throws Exception {
+  private void yaz(Uri u, byte[] veri) throws Exception {
     try (OutputStream o = getContentResolver().openOutputStream(u)) {
-      o.write(metin.getBytes(StandardCharsets.UTF_8));
+      o.write(veri);
     }
   }
 
@@ -116,11 +117,21 @@ public class Ana extends Activity {
   private class Kayit {
     @JavascriptInterface public String kaydet(String ad, String metin) {
       if (ad == null || metin == null || !ad.matches("[\\w.-]+\\.(step|dxf)")) return "geçersiz dosya";
+      return dosya(ad, "application/octet-stream", metin.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @JavascriptInterface public String kaydetPdf(String ad, String b64) {
+      if (ad == null || b64 == null || !ad.matches("[\\w.-]+\\.pdf")) return "geçersiz dosya";
+      try { return dosya(ad, "application/pdf", android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); } catch (IllegalArgumentException e) { return hata(e); }
+    }
+
+    private String dosya(String ad, String mime, byte[] metin) {
+      tur = mime;
       son = null;
       if (Build.VERSION.SDK_INT < 29) {
         // Android 9 ve öncesi: yeri kullanıcı seçer, depolama izni gerekmez
         bekleyen = metin;
-        final Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, ad);
+        final Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, ad);
         runOnUiThread(() -> { try { startActivityForResult(i, YER_SEC); } catch (Exception e) { bildir("Dosya kaydedilemedi: " + hata(e)); } });
         return "sec";
       }
@@ -129,7 +140,7 @@ public class Ana extends Activity {
       try {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, ad);
-        v.put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream");
+        v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
         v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
         u = c.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
@@ -149,7 +160,7 @@ public class Ana extends Activity {
     @JavascriptInterface public void paylas() {
       final Uri u = son;
       if (u == null) return;
-      runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Paylaş")));
+      runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType(tur).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Paylaş")));
     }
   }
 
@@ -161,7 +172,7 @@ public class Ana extends Activity {
     super.onActivityResult(istek, sonuc, veri);
     if (istek == GORUNTU_SEC) { goruntuBitti(sonuc, veri); return; }
     if (istek != YER_SEC) return;
-    String metin = bekleyen;
+    byte[] metin = bekleyen;
     bekleyen = null;
     if (sonuc != RESULT_OK || veri == null || veri.getData() == null) { bildir("Kaydetme iptal edildi."); return; }
     if (metin == null) { bildir("Dosya hazır değil, tekrar kaydet."); return; }

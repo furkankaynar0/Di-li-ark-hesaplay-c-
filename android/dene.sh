@@ -10,5 +10,6 @@ pip install -q websocket-client
 python3 "$(dirname "$0")/dene.py" "$o"
 adb shell pidof $p
 adb shell ls -l /sdcard/Download/ | tee "$o/indirilenler.txt"
-grep -q 'duz_.*\.step' "$o/indirilenler.txt"; grep -q 'duz_.*\.dxf' "$o/indirilenler.txt"
+grep -q 'duz_.*\.step' "$o/indirilenler.txt"; grep -q 'duz_.*\.dxf' "$o/indirilenler.txt"; grep -q 'duz_.*\.pdf' "$o/indirilenler.txt"
 adb pull /sdcard/Download "$o/dosyalar"
+head -c 5 "$o"/dosyalar/*.pdf "$o"/dosyalar/Download/*.pdf 2>/dev/null | grep -q "%PDF-"
